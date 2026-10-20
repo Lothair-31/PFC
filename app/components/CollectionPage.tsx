@@ -9,14 +9,12 @@ type Product = {
   name: string;
   category: string;
   price: number;
-  image?: string | null;      // ← Primary thumbnail
-  images?: string[];          // ← Additional images (for future)
-  description?: string | null;
+  image?: string | null;
 };
 
 const filters = ["All", "T-Shirt", "Sweatshirt", "Hoodie", "New Arrivals"];
 
-export default function CollectionPage() {
+export default function CollectionPage({ products }: { products: Product[] }) {
   const searchParams = useSearchParams();
 
   const [activeFilter, setActiveFilter] = useState("All");
@@ -24,27 +22,6 @@ export default function CollectionPage() {
   const [sortBy, setSortBy] = useState("Featured");
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [cols, setCols] = useState(3);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  // Fetch products
-  useEffect(() => {
-    async function fetchProducts() {
-      try {
-        const res = await fetch('/api/products');
-        if (res.ok) {
-          const data = await res.json();
-          setProducts(data.products || data);
-        }
-      } catch (error) {
-        console.error("Failed to fetch products:", error);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchProducts();
-  }, []);
 
   useEffect(() => {
     const category = searchParams.get("category");
@@ -69,9 +46,10 @@ export default function CollectionPage() {
   const isMobile = cols === 2;
 
   /* FILTER */
-  const filteredProducts = activeFilter === "All"
-    ? products
-    : products.filter((p) => p.category === activeFilter);
+  const filteredProducts =
+    activeFilter === "All"
+      ? products
+      : products.filter((p) => p.category === activeFilter);
 
   /* SORT */
   const sortedProducts = [...filteredProducts].sort((a, b) => {
@@ -87,35 +65,44 @@ export default function CollectionPage() {
     }
   });
 
-  if (loading) {
-    return <div style={{ padding: "200px 20px", textAlign: "center" }}>Loading collection...</div>;
-  }
-
   return (
     <div style={{ minHeight: "100vh", background: "#fff" }}>
       {/* FILTER BAR */}
-      <div style={{
-        borderBottom: "1px solid rgba(0,0,0,0.1)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        padding: isMobile ? "0 16px" : "0 32px",
-        height: 52,
-        position: "fixed",
-        top: 53,
-        background: "#fff",
-        zIndex: 40,
-        width: "100%",
-        gap: 8,
-      }}>
-        <div style={{ display: "flex", gap: isMobile ? 8 : 32, overflowX: "auto", scrollbarWidth: "none", flexShrink: 1 }}>
+      <div
+        style={{
+          borderBottom: "1px solid rgba(0,0,0,0.1)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: isMobile ? "0 16px" : "0 32px",
+          height: 52,
+          position: "fixed",
+          top: 53,
+          background: "#fff",
+          zIndex: 40,
+          width: "100%",
+          gap: 8,
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            gap: isMobile ? 8 : 32,
+            overflowX: "auto",
+            scrollbarWidth: "none",
+            flexShrink: 1,
+          }}
+        >
           {filters.map((filter) => (
             <button
               key={filter}
               onClick={() => setActiveFilter(filter)}
               style={{
                 background: "none",
-                border: activeFilter === filter ? "1px solid #111" : "1px solid transparent",
+                border:
+                  activeFilter === filter
+                    ? "1px solid #111"
+                    : "1px solid transparent",
                 padding: "4px 10px",
                 fontSize: "10px",
                 fontWeight: 500,
@@ -151,51 +138,60 @@ export default function CollectionPage() {
           </button>
 
           {sortOpen && (
-            <div style={{
-              position: "absolute",
-              top: "calc(100% + 12px)",
-              right: 0,
-              background: "#fff",
-              border: "1px solid rgba(0,0,0,0.1)",
-              boxShadow: "0 8px 24px rgba(0,0,0,0.08)",
-              minWidth: 220,
-              zIndex: 50,
-            }}>
-              {["Featured", "Price: Low to High", "Price: High to Low", "Newest"].map((opt) => (
-                <button
-                  key={opt}
-                  onClick={() => { setSortBy(opt); setSortOpen(false); }}
-                  style={{
-                    display: "block",
-                    width: "100%",
-                    textAlign: "left",
-                    padding: "11px 16px",
-                    background: "none",
-                    border: "none",
-                    borderBottom: "1px solid rgba(0,0,0,0.06)",
-                    fontSize: "10px",
-                    letterSpacing: "0.12em",
-                    textTransform: "uppercase",
-                    cursor: "pointer",
-                    color: sortBy === opt ? "#111" : "#666",
-                    fontWeight: sortBy === opt ? 600 : 400,
-                  }}
-                >
-                  {opt}
-                </button>
-              ))}
+            <div
+              style={{
+                position: "absolute",
+                top: "calc(100% + 12px)",
+                right: 0,
+                background: "#fff",
+                border: "1px solid rgba(0,0,0,0.1)",
+                boxShadow: "0 8px 24px rgba(0,0,0,0.08)",
+                minWidth: 220,
+                zIndex: 50,
+              }}
+            >
+              {["Featured", "Price: Low to High", "Price: High to Low", "Newest"].map(
+                (opt) => (
+                  <button
+                    key={opt}
+                    onClick={() => {
+                      setSortBy(opt);
+                      setSortOpen(false);
+                    }}
+                    style={{
+                      display: "block",
+                      width: "100%",
+                      textAlign: "left",
+                      padding: "11px 16px",
+                      background: "none",
+                      border: "none",
+                      borderBottom: "1px solid rgba(0,0,0,0.06)",
+                      fontSize: "10px",
+                      letterSpacing: "0.12em",
+                      textTransform: "uppercase",
+                      cursor: "pointer",
+                      color: sortBy === opt ? "#111" : "#666",
+                      fontWeight: sortBy === opt ? 600 : 400,
+                    }}
+                  >
+                    {opt}
+                  </button>
+                )
+              )}
             </div>
           )}
         </div>
       </div>
 
       {/* PRODUCT GRID */}
-      <div style={{
-        display: "grid",
-        gridTemplateColumns: `repeat(${cols}, 1fr)`,
-        gap: isMobile ? "0 8px" : "0 24px",
-        padding: isMobile ? "120px 12px 60px" : "140px 24px 80px",
-      }}>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: `repeat(${cols}, 1fr)`,
+          gap: isMobile ? "0 8px" : "0 24px",
+          padding: isMobile ? "120px 12px 60px" : "140px 24px 80px",
+        }}
+      >
         {sortedProducts.map((product) => (
           <Link
             key={product.id}
@@ -207,22 +203,25 @@ export default function CollectionPage() {
               onMouseEnter={() => setHoveredId(product.id)}
               onMouseLeave={() => setHoveredId(null)}
             >
-              <div style={{
-                width: "100%",
-                aspectRatio: "3/4",
-                background: "#EFEFEF",
-                overflow: "hidden",
-                marginBottom: isMobile ? 8 : 14,
-              }}>
+              <div
+                style={{
+                  width: "100%",
+                  aspectRatio: "3/4",
+                  background: "#EFEFEF",
+                  overflow: "hidden",
+                  marginBottom: isMobile ? 8 : 14,
+                }}
+              >
                 <img
-                  src={product.image || "/tshirt.png"}   // ← Primary thumbnail
+                  src={product.image || "/tshirt.png"}
                   alt={product.name}
                   style={{
                     width: "100%",
                     height: "100%",
                     objectFit: "cover",
                     transition: "transform 0.7s ease",
-                    transform: hoveredId === product.id ? "scale(1.03)" : "scale(1)",
+                    transform:
+                      hoveredId === product.id ? "scale(1.03)" : "scale(1)",
                   }}
                   onError={(e) => {
                     (e.target as HTMLImageElement).src = "/tshirt.png";
@@ -230,29 +229,35 @@ export default function CollectionPage() {
                 />
               </div>
 
-              <p style={{
-                fontSize: isMobile ? "9px" : "10px",
-                fontWeight: 600,
-                letterSpacing: "0.1em",
-                textTransform: "uppercase",
-                marginBottom: 3,
-                color: "#111",
-              }}>
+              <p
+                style={{
+                  fontSize: isMobile ? "9px" : "10px",
+                  fontWeight: 600,
+                  letterSpacing: "0.1em",
+                  textTransform: "uppercase",
+                  marginBottom: 3,
+                  color: "#111",
+                }}
+              >
                 PER FUMUS
               </p>
 
-              <p style={{
-                fontSize: isMobile ? "11px" : "12px",
-                marginBottom: 4,
-                color: "#111",
-              }}>
+              <p
+                style={{
+                  fontSize: isMobile ? "11px" : "12px",
+                  marginBottom: 4,
+                  color: "#111",
+                }}
+              >
                 {product.name}
               </p>
 
-              <p style={{
-                fontSize: isMobile ? "11px" : "12px",
-                color: "#111",
-              }}>
+              <p
+                style={{
+                  fontSize: isMobile ? "11px" : "12px",
+                  color: "#111",
+                }}
+              >
                 ₱{(product.price / 100).toLocaleString()}
               </p>
             </div>
