@@ -26,7 +26,7 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
       if (data.url) {
         window.location.href = data.url; // Redirect to Stripe Checkout
       } else {
-        alert("Failed to create checkout session. Please try again.");
+        alert(data.error || "Failed to create checkout session. Please try again.");
       }
     } catch (error) {
       console.error("Checkout error:", error);
